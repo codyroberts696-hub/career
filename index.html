@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>命运卷轴 - 职业神谕</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --parchment: #f4e4c1;
+            --parchment-dark: #e8d4a8;
+            --parchment-shadow: #d4c4a0;
+            --ink: #2c1810;
+            --ink-light: #4a3728;
+            --ink-faded: #6b5344;
+            --red-seal: #8b2500;
+            --gold-accent: #8b7355;
+            --burnt-edge: #3d2914;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: #2c1810;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .scroll-container {
+            position: relative;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .parchment {
+            background: var(--parchment);
+            background-image: 
+                linear-gradient(180deg, 
+                    var(--parchment-dark) 0%, 
+                    var(--parchment) 3%,
+                    var(--parchment) 97%,
+                    var(--parchment-dark) 100%
+                );
+            border-radius: 8px;
+            padding: 50px 40px;
+            box-shadow: 
+                0 0 0 1px var(--parchment-shadow),
+                0 10px 40px rgba(0,0,0,0.5),
+                inset 0 0 80px rgba(139, 115, 85, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .parchment::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 0% 0%, rgba(61, 41, 20, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 100% 0%, rgba(61, 41, 20, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 0% 100%, rgba(61, 41, 20, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 100% 100%, rgba(61, 41, 20, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .scroll-rod {
+            position: absolute;
+            left: -10px;
+            right: -10px;
+            height: 25px;
+            background: linear-gradient(180deg, 
+                #5c4a3a 0%, 
+                #8b7355 20%,
+                #6b5a48 50%,
+                #4a3c30 80%,
+                #3d3128 100%
+            );
+            border-radius: 12px;
+            box-shadow: 
+                0 3px 10px rgba(0,0,0,0.4),
+                inset 0 2px 3px rgba(255,255,255,0.1);
+        }
+
+        .scroll-rod-top { top: -12px; }
+        .scroll-rod-bottom { bottom: -12px; }
+
+        .scroll-rod::before,
+        .scroll-rod::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            width: 35px;
+            height: 35px;
+            background: radial-gradient(circle at 40% 40%,
+                #8b7355 0%,
+                #5c4a3a 50%,
+                #3d3128 100%
+            );
+            border-radius: 50%;
+            box-shadow: 
+                inset -2px -2px 5px rgba(0,0,0,0.3),
+                inset 2px 2px 5px rgba(255,255,255,0.1);
+        }
+
+        .scroll-rod::before { left: -5px; }
+        .scroll-rod::after { right: -5px; }
+
+        .wax-seal {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle at 35% 35%,
+                #c44125 0%,
+                var(--red-seal) 40%,
+                #5c1a0a 100%
+            );
+            border-radius: 50%;
+            top: 30px;
+            right: 30px;
+            box-shadow: 
+                2px 3px 8px rgba(0,0,0,0.4),
+                inset -3px -3px 10px rgba(0,0,0,0.3),
+                inset 3px 3px 10px rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .wax-seal::before {
+            content: '\547D';
+            font-family: 'Noto Serif SC', serif;
+            color: rgba(255,255,255,0.15);
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .title-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-right: 60px;
+        }
+
+        .main-title {
+            font-family: 'Cinzel', 'Noto Serif SC', serif;
+            font-size: 2.8rem;
+            color: var(--ink);
+            text-shadow: 1px 1px 0 var(--parchment-dark);
+            margin-bottom: 10px;
+            letter-spacing: 12px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 1.1rem;
+            color: var(--ink-faded);
+            letter-spacing: 3px;
+            border-top: 1px solid var(--ink-faded);
+            border-bottom: 1px solid var(--ink-faded);
+            padding: 8px 0;
+            display: inline-block;
+            font-style: italic;
+        }
+
+        .ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 25px 0;
+            color: var(--ink-faded);
+        }
+
+        .ornament-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--ink-faded), transparent);
+        }
+
+        .ornament-symbol {
+            margin: 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .description {
+            text-align: center;
+            color: var(--ink-light);
+            line-height: 2.2;
+            margin-bottom: 35px;
+            font-size: 1rem;
+            font-style: italic;
+        }
+
+        .start-btn {
+            display: block;
+            margin: 0 auto;
+            background: linear-gradient(180deg, var(--ink-light) 0%, var(--ink) 100%);
+            color: var(--parchment);
+            border: none;
+            padding: 15px 50px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 3px;
+            position: relative;
+            transition: all 0.3s ease;
+            letter-spacing: 3px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+
+        .question-section {
+            display: none;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--ink-faded);
+        }
+
+        .question-count {
+            font-size: 0.9rem;
+            color: var(--ink-faded);
+        }
+
+        .ink-well {
+            display: flex;
+            gap: 5px;
+        }
+
+        .ink-drop {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--parchment-shadow);
+            transition: background 0.3s ease;
+        }
+
+        .ink-drop.filled {
+            background: var(--ink);
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            color: var(--ink);
+            line-height: 2;
+            margin-bottom: 30px;
+            text-align: center;
+            min-height: 80px;
+            font-style: italic;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: transparent;
+            border: 1px solid var(--ink-faded);
+            color: var(--ink);
+            padding: 15px 20px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .option-btn:hover {
+            background: rgba(44, 24, 16, 0.08);
+            border-color: var(--ink);
+            padding-left: 30px;
+        }
+
+        .option-btn::before {
+            content: '\203A';
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .option-btn:hover::before {
+            opacity: 1;
+        }
+
+        .result-section {
+            display: none;
+            text-align: center;
+        }
+
+        .result-emblem {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 25px;
+            background: radial-gradient(circle at 30% 30%,
+                var(--parchment) 0%,
+                var(--parchment-dark) 100%
+            );
+            border: 3px double var(--ink);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            box-shadow: 
+                inset 0 0 20px rgba(44, 24, 16, 0.1),
+                0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .result-title {
+            font-family: 'Cinzel', 'Noto Serif SC', serif;
+            font-size: 2.5rem;
+            color: var(--ink);
+            margin-bottom: 5px;
+            letter-spacing: 8px;
+            font-weight: 600;
+        }
+
+        .result-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            color: var(--ink-faded);
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+            font-style: italic;
+        }
+
+        .result-description {
+            background: rgba(44, 24, 16, 0.03);
+            border-left: 3px solid var(--ink-faded);
+            padding: 20px;
+            margin: 25px 0;
+            text-align: left;
+            line-height: 2;
+            color: var(--ink-light);
+            font-size: 0.95rem;
+            font-style: italic;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-name {
+            font-size: 0.75rem;
+            color: var(--ink-faded);
+            margin-bottom: 3px;
+        }
+
+        .stat-bar-bg {
+            height: 6px;
+            background: var(--parchment-shadow);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: var(--ink);
+            border-radius: 3px;
+            transition: width 1s ease;
+            width: 0;
+        }
+
+        .restart-btn {
+            background: transparent;
+            border: 1px solid var(--ink);
+            color: var(--ink);
+            padding: 12px 35px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: var(--ink);
+            color: var(--parchment);
+        }
+
+        .hidden { display: none !important; }
+        .visible { display: block !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @media (max-width: 600px) {
+            .parchment { padding: 40px 25px; }
+            .main-title { font-size: 2rem; letter-spacing: 6px; }
+            .wax-seal { width: 50px; height: 50px; top: 20px; right: 20px; }
+            .wax-seal::before { font-size: 20px; }
+            .title-section { padding-right: 40px; }
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="scroll-container">
+        <div class="parchment">
+            <div class="scroll-rod scroll-rod-top"></div>
+            <div class="scroll-rod scroll-rod-bottom"></div>
+            <div class="wax-seal"></div>
+
+            <div class="title-section" id="titleSection">
+                <h1 class="main-title">命运卷轴</h1>
+                <p class="subtitle">探寻你的冒险者之魂</p>
+            </div>
+
+            <div class="ornament" id="ornament1">
+                <div class="ornament-line"></div>
+                <span class="ornament-symbol">❧</span>
+                <div class="ornament-line"></div>
+            </div>
+
+            <div id="startSection">
+                <p class="description">
+                    旅人啊，你踏入了命运的殿堂。<br>
+                    古老的神谕将通过这卷羊皮纸向你揭示——<br>
+                    在那剑与魔法的世界中，你注定成为怎样的存在。<br><br>
+                    诚实地回答每一个问题，<br>
+                    让命运之轮为你转动。
+                </p>
+
+                <div class="ornament">
+                    <div class="ornament-line"></div>
+                    <span class="ornament-symbol">☙</span>
+                    <div class="ornament-line"></div>
+                </div>
+
+                <button class="start-btn" id="startBtn">翻开命运之页</button>
+            </div>
+
+            <div class="question-section" id="questionSection">
+                <div class="progress-info">
+                    <span class="question-count" id="questionCount">第 1 问 / 共 15 问</span>
+                    <div class="ink-well" id="inkWell"></div>
+                </div>
+                <p class="question-text" id="questionText">问题内容</p>
+                <div class="options-list" id="optionsList"></div>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-emblem" id="resultIcon"></div>
+                <h2 class="result-title" id="resultTitle">勇者</h2>
+                <p class="result-subtitle" id="resultSubtitle">The Hero</p>
+                
+                <div class="ornament">
+                    <div class="ornament-line"></div>
+                    <span class="ornament-symbol">❦</span>
+                    <div class="ornament-line"></div>
+                </div>
+
+                <div class="result-description" id="resultDescription"></div>
+                <div class="stats-grid" id="statsGrid"></div>
+                <button class="restart-btn" id="restartBtn">重新占卜</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            var careers = {
+                hero: {
+                    name: "勇者",
+                    subtitle: "The Hero",
+                    icon: "⚔️",
+                    description: "你是被命运选中之人，拥有凝聚人心的天赋与面对黑暗的勇气。无论前路多么艰险，你总能找到希望的光芒，并将这份光芒传递给身边的每一个人。",
+                    weights: { courage: 3, leadership: 3, justice: 2, combat: 1, social: 2 },
+                    stats: { str: 80, mag: 55, agi: 70, wis: 65, cha: 90 }
+                },
+                warrior: {
+                    name: "战士",
+                    subtitle: "The Warrior",
+                    icon: "🗡️",
+                    description: "你崇尚力量与直接，相信最简单的方式往往最有效。你的意志如钢铁般坚定，在战场上永远冲锋在前。",
+                    weights: { combat: 4, courage: 2, endurance: 3, discipline: 1 },
+                    stats: { str: 95, mag: 20, agi: 55, wis: 40, cha: 50 }
+                },
+                mage: {
+                    name: "魔法师",
+                    subtitle: "The Mage",
+                    icon: "🔮",
+                    description: "你对未知充满渴望，相信知识是通往力量的钥匙。你愿意花费数年时光研究一个咒语的奥秘。",
+                    weights: { intellect: 4, arcane: 3, curiosity: 2, patience: 1 },
+                    stats: { str: 25, mag: 95, agi: 40, wis: 90, cha: 55 }
+                },
+                priest: {
+                    name: "牧师",
+                    subtitle: "The Priest",
+                    icon: "✨",
+                    description: "你心怀悲悯，将治愈他人的伤痛视为己任。你的力量源于信念，源于对生命的敬畏。",
+                    weights: { compassion: 4, faith: 3, healing: 2, social: 1 },
+                    stats: { str: 30, mag: 80, agi: 40, wis: 75, cha: 85 }
+                },
+                thief: {
+                    name: "盗贼",
+                    subtitle: "The Thief",
+                    icon: "🗝️",
+                    description: "你是规则的游离者，在灰色地带游刃有余。你相信聪明比蛮力更重要，时机比正面冲突更关键。",
+                    weights: { cunning: 4, agility: 3, stealth: 2, independence: 2 },
+                    stats: { str: 45, mag: 30, agi: 95, wis: 60, cha: 55 }
+                },
+                knight: {
+                    name: "骑士",
+                    subtitle: "The Knight",
+                    icon: "🛡️",
+                    description: "你是秩序的守护者，将荣誉视为比生命更重要的东西。你的剑为弱者而拔，你的盾为正义而举。",
+                    weights: { discipline: 4, justice: 3, combat: 2, leadership: 1 },
+                    stats: { str: 80, mag: 30, agi: 50, wis: 55, cha: 75 }
+                },
+                paladin: {
+                    name: "圣骑士",
+                    subtitle: "The Paladin",
+                    icon: "⚜️",
+                    description: "你是光明的化身，同时掌握剑术与神圣魔法。你的存在本身就是对邪恶的威慑。",
+                    weights: { faith: 3, justice: 3, combat: 2, courage: 2 },
+                    stats: { str: 75, mag: 70, agi: 45, wis: 65, cha: 80 }
+                },
+                darkKnight: {
+                    name: "暗黑骑士",
+                    subtitle: "The Dark Knight",
+                    icon: "🖤",
+                    description: "你选择了一条常人不敢涉足的道路。你明白，有时候必须以黑暗对抗黑暗。",
+                    weights: { darkness: 3, combat: 3, solitude: 2, sacrifice: 2 },
+                    stats: { str: 85, mag: 55, agi: 60, wis: 50, cha: 45 }
+                },
+                archer: {
+                    name: "弓箭手",
+                    subtitle: "The Archer",
+                    icon: "🏹",
+                    description: "你追求精准与效率，相信一击必中胜过百发虚招。你有着超乎常人的专注力和耐心。",
+                    weights: { precision: 4, patience: 2, agility: 2, independence: 1 },
+                    stats: { str: 55, mag: 25, agi: 90, wis: 60, cha: 45 }
+                },
+                hunter: {
+                    name: "猎人",
+                    subtitle: "The Hunter",
+                    icon: "🐺",
+                    description: "你是荒野的孩子，与自然有着深厚的联系。你能读懂风的低语、追踪最狡猾的猎物。",
+                    weights: { nature: 4, survival: 3, independence: 2, agility: 1 },
+                    stats: { str: 65, mag: 40, agi: 80, wis: 65, cha: 45 }
+                },
+                bard: {
+                    name: "吟游诗人",
+                    subtitle: "The Bard",
+                    icon: "🎵",
+                    description: "你相信故事的力量胜过刀剑。你游历四方，用歌声记录英雄的传说，用诗篇抚慰受伤的心灵。",
+                    weights: { social: 4, creativity: 3, curiosity: 2, freedom: 2 },
+                    stats: { str: 35, mag: 60, agi: 55, wis: 65, cha: 95 }
+                },
+                summoner: {
+                    name: "召唤师",
+                    subtitle: "The Summoner",
+                    icon: "🌀",
+                    description: "你拥有与异界生物建立契约的天赋。你明白，真正的力量不在于自身，而在于能够获得多少盟友。",
+                    weights: { arcane: 3, bonding: 3, patience: 2, intellect: 2 },
+                    stats: { str: 30, mag: 90, agi: 40, wis: 70, cha: 70 }
+                },
+                alchemist: {
+                    name: "炼金术士",
+                    subtitle: "The Alchemist",
+                    icon: "⚗️",
+                    description: "你相信世间万物皆可转化，真理隐藏在物质的变换之中。科学与魔法，在你手中并无分别。",
+                    weights: { intellect: 3, curiosity: 3, patience: 3, creativity: 1 },
+                    stats: { str: 35, mag: 70, agi: 45, wis: 95, cha: 50 }
+                },
+                monk: {
+                    name: "武僧",
+                    subtitle: "The Monk",
+                    icon: "👊",
+                    description: "你将身体视为最完美的武器，通过苦修将其锤炼到极致。你追求身心合一的境界。",
+                    weights: { discipline: 4, endurance: 3, combat: 2, spirituality: 2 },
+                    stats: { str: 70, mag: 45, agi: 85, wis: 70, cha: 55 }
+                },
+                ninja: {
+                    name: "忍者",
+                    subtitle: "The Ninja",
+                    icon: "🌑",
+                    description: "你是暗夜的化身，将隐匿视为最高的艺术。沉默是你的语言，影子是你的居所。",
+                    weights: { stealth: 4, agility: 3, cunning: 2, discipline: 2 },
+                    stats: { str: 55, mag: 50, agi: 95, wis: 60, cha: 35 }
+                },
+                samurai: {
+                    name: "武士",
+                    subtitle: "The Samurai",
+                    icon: "⛩️",
+                    description: "你以刀为魂，追求剑道的极致。你相信每一次拔刀都应当有其意义。",
+                    weights: { discipline: 4, combat: 3, honor: 3, solitude: 1 },
+                    stats: { str: 85, mag: 35, agi: 80, wis: 65, cha: 60 }
+                },
+                dragoon: {
+                    name: "龙骑士",
+                    subtitle: "The Dragoon",
+                    icon: "🐉",
+                    description: "你渴望翱翔天际，与传说中的巨龙并肩作战。龙的力量在你血脉中流淌。",
+                    weights: { courage: 3, combat: 3, freedom: 2, bonding: 2 },
+                    stats: { str: 80, mag: 45, agi: 75, wis: 50, cha: 60 }
+                },
+                necromancer: {
+                    name: "死灵法师",
+                    subtitle: "The Necromancer",
+                    icon: "💀",
+                    description: "你敢于探索生与死的边界，追寻被世人视为禁忌的知识。死亡不是终结，而是另一种开始。",
+                    weights: { darkness: 3, arcane: 3, curiosity: 2, solitude: 3 },
+                    stats: { str: 25, mag: 95, agi: 35, wis: 80, cha: 30 }
+                },
+                sage: {
+                    name: "贤者",
+                    subtitle: "The Sage",
+                    icon: "📚",
+                    description: "你是知识的守护者，穷尽一生追寻世间的智慧。知识是解决一切问题的钥匙。",
+                    weights: { intellect: 4, patience: 3, curiosity: 2, teaching: 2 },
+                    stats: { str: 30, mag: 80, agi: 35, wis: 95, cha: 70 }
+                },
+                oracle: {
+                    name: "巫女",
+                    subtitle: "The Oracle",
+                    icon: "🌙",
+                    description: "你拥有窥见命运的天赋，能够感知常人无法察觉的事物。你是神界与凡界的桥梁。",
+                    weights: { spirituality: 4, arcane: 2, compassion: 2, solitude: 2 },
+                    stats: { str: 25, mag: 85, agi: 45, wis: 85, cha: 75 }
+                },
+                spiritMaster: {
+                    name: "精灵使",
+                    subtitle: "The Spirit Master",
+                    icon: "🧚",
+                    description: "你能够感知并与精灵交流，获得它们的力量与祝福。你是自然意志的代言人。",
+                    weights: { nature: 3, bonding: 3, compassion: 2, arcane: 2 },
+                    stats: { str: 35, mag: 85, agi: 50, wis: 70, cha: 80 }
+                },
+                runeKnight: {
+                    name: "符文骑士",
+                    subtitle: "The Rune Knight",
+                    icon: "ᚱ",
+                    description: "你将古老的符文魔法与骑士武艺完美融合。魔法与武艺可以完美统一。",
+                    weights: { combat: 3, arcane: 3, discipline: 2, intellect: 2 },
+                    stats: { str: 70, mag: 70, agi: 50, wis: 65, cha: 55 }
+                },
+                swordSaint: {
+                    name: "剑圣",
+                    subtitle: "The Sword Saint",
+                    icon: "✴️",
+                    description: "你是剑术的巅峰，将毕生精力献给了剑道，达到了人剑合一的境界。",
+                    weights: { combat: 4, discipline: 3, solitude: 2, precision: 2 },
+                    stats: { str: 90, mag: 35, agi: 90, wis: 65, cha: 55 }
+                },
+                timeMage: {
+                    name: "时空法师",
+                    subtitle: "The Time Mage",
+                    icon: "⏳",
+                    description: "你掌握着最稀有也最危险的魔法——时间与空间。你能感知时间的流动，预见即将发生的事。",
+                    weights: { arcane: 4, intellect: 3, patience: 2, curiosity: 2 },
+                    stats: { str: 25, mag: 95, agi: 65, wis: 85, cha: 50 }
+                },
+                berserker: {
+                    name: "狂战士",
+                    subtitle: "The Berserker",
+                    icon: "🔥",
+                    description: "你是战场上的风暴，一旦战斗开始便势不可挡。你将愤怒作为力量的源泉。",
+                    weights: { combat: 4, courage: 3, endurance: 3, independence: 1 },
+                    stats: { str: 95, mag: 15, agi: 70, wis: 25, cha: 35 }
+                }
+            };
+
+            var questions = [
+                {
+                    text: "夜深人静时，你常常会想些什么？",
+                    options: [
+                        { text: "回忆白天发生的事，思考明天的计划", effects: { discipline: 2, patience: 1 } },
+                        { text: "天马行空地幻想各种冒险故事", effects: { creativity: 2, curiosity: 1 } },
+                        { text: "思考一些深奥的问题，比如生命的意义", effects: { intellect: 2, spirituality: 1 } },
+                        { text: "什么都不想，很快就睡着了", effects: { endurance: 2, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "走在陌生的街道上，你突然听到小巷里传来呼救声。你会？",
+                    options: [
+                        { text: "毫不犹豫地冲进去查看情况", effects: { courage: 3, justice: 1 } },
+                        { text: "先观察周围环境，确认安全后再行动", effects: { cunning: 2, precision: 1 } },
+                        { text: "大声呼喊引起他人注意，同时报警", effects: { social: 2, leadership: 1 } },
+                        { text: "悄悄靠近，先弄清楚发生了什么", effects: { stealth: 2, curiosity: 1 } }
+                    ]
+                },
+                {
+                    text: "你更喜欢哪种类型的书籍？",
+                    options: [
+                        { text: "历史传记或哲学著作", effects: { intellect: 2, patience: 1 } },
+                        { text: "奇幻冒险或武侠小说", effects: { creativity: 2, courage: 1 } },
+                        { text: "推理悬疑或心理分析", effects: { cunning: 2, curiosity: 1 } },
+                        { text: "自然科学或技术手册", effects: { curiosity: 2, precision: 1 } }
+                    ]
+                },
+                {
+                    text: "如果可以拥有一种超能力，你会选择？",
+                    options: [
+                        { text: "治愈他人的伤病", effects: { compassion: 3, healing: 2 } },
+                        { text: "读懂他人的心思", effects: { cunning: 2, social: 1 } },
+                        { text: "拥有超人的力量", effects: { combat: 3, endurance: 1 } },
+                        { text: "能够隐身", effects: { stealth: 3, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "面对一个复杂的难题，你的第一反应是？",
+                    options: [
+                        { text: "冷静分析，把问题拆解成小部分", effects: { intellect: 2, patience: 2 } },
+                        { text: "相信直觉，选择感觉对的方向", effects: { spirituality: 2, courage: 1 } },
+                        { text: "寻求他人的帮助和建议", effects: { social: 2, bonding: 1 } },
+                        { text: "先尝试最直接的方法", effects: { combat: 1, independence: 2 } }
+                    ]
+                },
+                {
+                    text: "在团队中，你通常扮演什么角色？",
+                    options: [
+                        { text: "领导者，负责做决定和分配任务", effects: { leadership: 3, discipline: 1 } },
+                        { text: "智囊，提供想法和分析", effects: { intellect: 2, creativity: 1 } },
+                        { text: "执行者，把计划落实到位", effects: { discipline: 2, endurance: 1 } },
+                        { text: "协调者，确保团队和谐", effects: { social: 2, compassion: 1 } }
+                    ]
+                },
+                {
+                    text: "一个雨天的下午，你会选择？",
+                    options: [
+                        { text: "窝在家里看书或学习新东西", effects: { intellect: 2, patience: 1 } },
+                        { text: "约朋友出来喝茶聊天", effects: { social: 2, bonding: 1 } },
+                        { text: "做一些需要动手的事，比如整理房间", effects: { discipline: 2, endurance: 1 } },
+                        { text: "撑伞出去散步，享受雨中的宁静", effects: { nature: 2, solitude: 1 } }
+                    ]
+                },
+                {
+                    text: "你认为什么品质最值得尊敬？",
+                    options: [
+                        { text: "勇气——敢于面对困难和恐惧", effects: { courage: 3, combat: 1 } },
+                        { text: "智慧——能够做出正确的判断", effects: { intellect: 3, patience: 1 } },
+                        { text: "善良——关心和帮助他人", effects: { compassion: 3, healing: 1 } },
+                        { text: "坚韧——永不放弃", effects: { endurance: 3, discipline: 1 } }
+                    ]
+                },
+                {
+                    text: "如果你是一种自然元素，你觉得自己像？",
+                    options: [
+                        { text: "火——热情、有力、充满能量", effects: { combat: 2, courage: 2 } },
+                        { text: "水——灵活、包容、能适应环境", effects: { agility: 2, cunning: 1 } },
+                        { text: "风——自由、不受束缚", effects: { freedom: 3, independence: 1 } },
+                        { text: "土——稳重、可靠、脚踏实地", effects: { endurance: 2, discipline: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「规则」的态度是？",
+                    options: [
+                        { text: "规则是维持秩序的基础，应该遵守", effects: { discipline: 3, justice: 1 } },
+                        { text: "合理的规则要遵守，不合理的要改变", effects: { justice: 2, leadership: 1 } },
+                        { text: "规则只是参考，具体情况具体分析", effects: { cunning: 2, independence: 1 } },
+                        { text: "规则是用来打破的", effects: { freedom: 2, independence: 2 } }
+                    ]
+                },
+                {
+                    text: "你更容易被什么类型的故事打动？",
+                    options: [
+                        { text: "小人物逆袭，最终成为英雄", effects: { courage: 2, leadership: 1 } },
+                        { text: "智者运筹帷幄，以谋略取胜", effects: { intellect: 2, cunning: 1 } },
+                        { text: "不被理解的人坚持自我", effects: { solitude: 2, independence: 1 } },
+                        { text: "牺牲自己保护他人", effects: { sacrifice: 3, compassion: 1 } }
+                    ]
+                },
+                {
+                    text: "独处时，你感到？",
+                    options: [
+                        { text: "很享受，这是充电的时间", effects: { solitude: 3, patience: 1 } },
+                        { text: "还好，但太久会想找人聊天", effects: { social: 1, bonding: 1 } },
+                        { text: "有点无聊，更喜欢和朋友在一起", effects: { social: 2, bonding: 2 } },
+                        { text: "会利用这段时间思考或做事", effects: { discipline: 2, intellect: 1 } }
+                    ]
+                },
+                {
+                    text: "面对不公正的事情，你会？",
+                    options: [
+                        { text: "挺身而出，直接制止", effects: { justice: 3, courage: 2 } },
+                        { text: "收集证据，通过正当渠道解决", effects: { intellect: 2, discipline: 1 } },
+                        { text: "私下帮助受害者", effects: { compassion: 2, stealth: 1 } },
+                        { text: "视情况而定，不一定要出头", effects: { cunning: 2, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「力量」的理解是？",
+                    options: [
+                        { text: "身体上的强大，能够保护想保护的人", effects: { combat: 3, endurance: 1 } },
+                        { text: "知识和智慧，能解决各种问题", effects: { intellect: 3, arcane: 1 } },
+                        { text: "影响力，能够改变他人和社会", effects: { leadership: 2, social: 2 } },
+                        { text: "内心的平静，不被外界干扰", effects: { spirituality: 2, discipline: 1 } }
+                    ]
+                },
+                {
+                    text: "如果要学习一种技艺，你会选择？",
+                    options: [
+                        { text: "武术或搏击", effects: { combat: 3, discipline: 1 } },
+                        { text: "乐器或绘画", effects: { creativity: 2, patience: 1 } },
+                        { text: "烹饪或调酒", effects: { creativity: 1, patience: 2 } },
+                        { text: "编程或科学实验", effects: { intellect: 2, curiosity: 2 } }
+                    ]
+                },
+                {
+                    text: "旅行时，你更喜欢？",
+                    options: [
+                        { text: "探索人迹罕至的自然风光", effects: { nature: 3, freedom: 1 } },
+                        { text: "参观历史古迹和博物馆", effects: { intellect: 2, curiosity: 1 } },
+                        { text: "体验当地的风土人情", effects: { social: 2, curiosity: 1 } },
+                        { text: "寻找刺激的冒险活动", effects: { courage: 2, agility: 1 } }
+                    ]
+                },
+                {
+                    text: "你如何看待「牺牲」？",
+                    options: [
+                        { text: "为了重要的人和事，值得", effects: { sacrifice: 3, compassion: 1 } },
+                        { text: "应该尽量找到双赢的方案", effects: { intellect: 2, cunning: 1 } },
+                        { text: "要看牺牲的代价和收获", effects: { cunning: 2, independence: 1 } },
+                        { text: "有些东西比自己的生命更重要", effects: { faith: 2, sacrifice: 2 } }
+                    ]
+                },
+                {
+                    text: "你更害怕什么？",
+                    options: [
+                        { text: "失去重要的人", effects: { bonding: 2, compassion: 1 } },
+                        { text: "无法实现自己的目标", effects: { discipline: 2, independence: 1 } },
+                        { text: "被误解或孤立", effects: { social: 2 } },
+                        { text: "变得平庸", effects: { courage: 1, creativity: 2 } }
+                    ]
+                },
+                {
+                    text: "在争论中，你通常？",
+                    options: [
+                        { text: "据理力争，坚持自己的观点", effects: { courage: 2, discipline: 1 } },
+                        { text: "认真倾听对方，寻找共识", effects: { compassion: 1, social: 2 } },
+                        { text: "用事实和逻辑说服对方", effects: { intellect: 2, patience: 1 } },
+                        { text: "如果不重要就让步，保持和谐", effects: { social: 1, cunning: 1 } }
+                    ]
+                },
+                {
+                    text: "你相信命运吗？",
+                    options: [
+                        { text: "相信，但命运可以被改变", effects: { courage: 2, spirituality: 1 } },
+                        { text: "不太相信，一切靠自己努力", effects: { independence: 2, discipline: 1 } },
+                        { text: "有时相信，有时不信", effects: { curiosity: 1, cunning: 1 } },
+                        { text: "相信，而且觉得自己与命运有某种联系", effects: { spirituality: 3, arcane: 1 } }
+                    ]
+                },
+                {
+                    text: "你对待陌生人的态度是？",
+                    options: [
+                        { text: "热情友好，主动打招呼", effects: { social: 3, compassion: 1 } },
+                        { text: "礼貌但保持距离", effects: { discipline: 1, cunning: 1 } },
+                        { text: "观察之后再决定如何相处", effects: { cunning: 2, patience: 1 } },
+                        { text: "通常不太主动，等对方先开口", effects: { solitude: 2, patience: 1 } }
+                    ]
+                },
+                {
+                    text: "如果发现了一个秘密通道，你会？",
+                    options: [
+                        { text: "立刻进去探索", effects: { courage: 2, curiosity: 2 } },
+                        { text: "先做好准备再进去", effects: { cunning: 2, discipline: 1 } },
+                        { text: "找人一起去", effects: { social: 1, bonding: 2 } },
+                        { text: "记下位置，以后再说", effects: { patience: 2, cunning: 1 } }
+                    ]
+                },
+                {
+                    text: "你认为什么样的人最危险？",
+                    options: [
+                        { text: "表面友善但内心阴暗的人", effects: { cunning: 2, stealth: 1 } },
+                        { text: "拥有力量但缺乏道德的人", effects: { justice: 2, combat: 1 } },
+                        { text: "极度聪明但没有同理心的人", effects: { intellect: 1, compassion: 1 } },
+                        { text: "什么都不怕的人", effects: { courage: 1, darkness: 1 } }
+                    ]
+                },
+                {
+                    text: "你对动物的态度是？",
+                    options: [
+                        { text: "非常喜欢，觉得它们比人单纯", effects: { nature: 2, bonding: 2 } },
+                        { text: "喜欢观察它们的习性", effects: { curiosity: 2, nature: 1 } },
+                        { text: "普通，不讨厌也不特别喜欢", effects: { independence: 1 } },
+                        { text: "觉得某些动物很神圣", effects: { spirituality: 2, nature: 1 } }
+                    ]
+                },
+                {
+                    text: "做决定时，你更依赖？",
+                    options: [
+                        { text: "理性分析和逻辑推理", effects: { intellect: 3, patience: 1 } },
+                        { text: "直觉和第六感", effects: { spirituality: 2, cunning: 1 } },
+                        { text: "过往的经验", effects: { discipline: 2, patience: 1 } },
+                        { text: "当下的情感", effects: { courage: 1, compassion: 1 } }
+                    ]
+                },
+                {
+                    text: "你希望别人如何评价你？",
+                    options: [
+                        { text: "值得信赖，说到做到", effects: { discipline: 2, honor: 2 } },
+                        { text: "聪明有能力", effects: { intellect: 2, cunning: 1 } },
+                        { text: "善良温暖", effects: { compassion: 3, social: 1 } },
+                        { text: "有趣独特", effects: { creativity: 2, freedom: 1 } }
+                    ]
+                },
+                {
+                    text: "遇到挫折时，你会？",
+                    options: [
+                        { text: "越挫越勇，更加努力", effects: { endurance: 3, courage: 1 } },
+                        { text: "冷静分析原因，调整策略", effects: { intellect: 2, patience: 1 } },
+                        { text: "找朋友倾诉，寻求支持", effects: { social: 2, bonding: 1 } },
+                        { text: "给自己一段时间消化情绪", effects: { solitude: 2, patience: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「黑暗」的感觉是？",
+                    options: [
+                        { text: "令人恐惧，要远离", effects: { faith: 1 } },
+                        { text: "神秘，想要了解", effects: { darkness: 2, curiosity: 2 } },
+                        { text: "只是光的缺失，没什么特别", effects: { intellect: 1, discipline: 1 } },
+                        { text: "有时候需要黑暗来衬托光明", effects: { darkness: 1, spirituality: 1 } }
+                    ]
+                },
+                {
+                    text: "你更欣赏哪种战斗方式？",
+                    options: [
+                        { text: "正面对决，堂堂正正", effects: { combat: 2, honor: 2 } },
+                        { text: "出其不意，一击制胜", effects: { stealth: 2, cunning: 1 } },
+                        { text: "运筹帷幄，不战而胜", effects: { intellect: 2, leadership: 1 } },
+                        { text: "团队配合，各司其职", effects: { social: 1, bonding: 2 } }
+                    ]
+                },
+                {
+                    text: "如果可以生活在另一个时代，你会选择？",
+                    options: [
+                        { text: "古代，体验剑与魔法的世界", effects: { combat: 1, arcane: 2 } },
+                        { text: "未来，探索科技的极限", effects: { curiosity: 2, intellect: 1 } },
+                        { text: "就现在挺好", effects: { discipline: 1, patience: 1 } },
+                        { text: "任何有大冒险的时代", effects: { courage: 2, freedom: 1 } }
+                    ]
+                },
+                {
+                    text: "你对学习新事物的态度是？",
+                    options: [
+                        { text: "充满热情，学什么都很快", effects: { curiosity: 3, intellect: 1 } },
+                        { text: "如果有用或感兴趣就会认真学", effects: { discipline: 2, cunning: 1 } },
+                        { text: "更喜欢深入研究已知领域", effects: { patience: 2, precision: 2 } },
+                        { text: "边做边学，实践出真知", effects: { courage: 1, endurance: 1 } }
+                    ]
+                },
+                {
+                    text: "你如何对待自己的弱点？",
+                    options: [
+                        { text: "努力克服，把弱点变成优势", effects: { discipline: 2, endurance: 1 } },
+                        { text: "接受它，发挥自己的长处", effects: { cunning: 2, independence: 1 } },
+                        { text: "找人合作，互补不足", effects: { social: 2, bonding: 1 } },
+                        { text: "隐藏它，不让别人发现", effects: { stealth: 2, cunning: 1 } }
+                    ]
+                },
+                {
+                    text: "对你来说，什么是真正的自由？",
+                    options: [
+                        { text: "不受任何人束缚", effects: { independence: 3, freedom: 2 } },
+                        { text: "能够做想做的事", effects: { freedom: 2, creativity: 1 } },
+                        { text: "内心的平静和满足", effects: { spirituality: 2, discipline: 1 } },
+                        { text: "有能力保护想保护的人", effects: { combat: 1, bonding: 2 } }
+                    ]
+                },
+                {
+                    text: "你更喜欢什么样的居住环境？",
+                    options: [
+                        { text: "繁华的城市中心", effects: { social: 2, curiosity: 1 } },
+                        { text: "安静的郊区或小镇", effects: { patience: 2, solitude: 1 } },
+                        { text: "靠近自然的地方", effects: { nature: 3, freedom: 1 } },
+                        { text: "哪里都可以，不太在意", effects: { independence: 2, endurance: 1 } }
+                    ]
+                },
+                {
+                    text: "关于「承诺」，你的看法是？",
+                    options: [
+                        { text: "一诺千金，绝不食言", effects: { honor: 3, discipline: 2 } },
+                        { text: "尽量遵守，但特殊情况可以变通", effects: { cunning: 2, social: 1 } },
+                        { text: "不轻易许诺，但许了就会做到", effects: { patience: 2, honor: 1 } },
+                        { text: "承诺是心意的表达，不必太较真", effects: { freedom: 2, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "如果有人背叛了你，你会？",
+                    options: [
+                        { text: "愤怒，想要报复", effects: { combat: 1, darkness: 2 } },
+                        { text: "伤心，但最终选择原谅", effects: { compassion: 2, faith: 1 } },
+                        { text: "冷静分析为什么会这样", effects: { intellect: 2, patience: 1 } },
+                        { text: "默默记下，以后再算账", effects: { cunning: 2, stealth: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「传统」的态度是？",
+                    options: [
+                        { text: "值得尊重和传承", effects: { discipline: 2, honor: 1 } },
+                        { text: "取其精华，去其糟粕", effects: { intellect: 2, cunning: 1 } },
+                        { text: "束缚太多，应该打破", effects: { freedom: 2, independence: 1 } },
+                        { text: "要看是什么传统", effects: { patience: 1, curiosity: 1 } }
+                    ]
+                },
+                {
+                    text: "你会为了什么而冒生命危险？",
+                    options: [
+                        { text: "保护重要的人", effects: { sacrifice: 3, bonding: 2 } },
+                        { text: "实现毕生的梦想", effects: { courage: 2, independence: 1 } },
+                        { text: "维护正义和真理", effects: { justice: 3, faith: 1 } },
+                        { text: "很少有值得的事情", effects: { cunning: 2, survival: 1 } }
+                    ]
+                },
+                {
+                    text: "你怎么看待「报仇」这件事？",
+                    options: [
+                        { text: "血债血偿，天经地义", effects: { darkness: 2, combat: 1 } },
+                        { text: "应该交给法律或公正的裁决", effects: { justice: 2, discipline: 1 } },
+                        { text: "放下仇恨，向前看", effects: { compassion: 2, spirituality: 1 } },
+                        { text: "要看情况，不能一概而论", effects: { cunning: 2, patience: 1 } }
+                    ]
+                },
+                {
+                    text: "在陌生的环境中，你会？",
+                    options: [
+                        { text: "很快适应，找到自己的位置", effects: { agility: 2, social: 1 } },
+                        { text: "仔细观察，慢慢融入", effects: { patience: 2, cunning: 1 } },
+                        { text: "保持自我，不太改变", effects: { independence: 2, solitude: 1 } },
+                        { text: "主动出击，快速建立关系", effects: { courage: 2, leadership: 1 } }
+                    ]
+                },
+                {
+                    text: "你认为什么样的领导者最好？",
+                    options: [
+                        { text: "以身作则，冲在前面的", effects: { leadership: 2, courage: 2 } },
+                        { text: "足智多谋，运筹帷幄的", effects: { intellect: 2, leadership: 1 } },
+                        { text: "关心下属，有人情味的", effects: { compassion: 2, social: 1 } },
+                        { text: "公正严明，赏罚分明的", effects: { justice: 2, discipline: 1 } }
+                    ]
+                },
+                {
+                    text: "如果你的直觉和逻辑判断相反，你会？",
+                    options: [
+                        { text: "相信直觉", effects: { spirituality: 2, courage: 1 } },
+                        { text: "相信逻辑", effects: { intellect: 2, discipline: 1 } },
+                        { text: "再收集更多信息", effects: { patience: 2, cunning: 1 } },
+                        { text: "看情况，不同事情不同选择", effects: { cunning: 2, agility: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「秘密」的态度是？",
+                    options: [
+                        { text: "守口如瓶，别人的秘密绝不泄露", effects: { honor: 2, discipline: 1 } },
+                        { text: "好奇，想知道更多秘密", effects: { curiosity: 2, stealth: 1 } },
+                        { text: "秘密是一种负担", effects: { freedom: 1, independence: 1 } },
+                        { text: "有些秘密值得被揭开", effects: { justice: 1, curiosity: 1 } }
+                    ]
+                },
+                {
+                    text: "你如何看待「疼痛」？",
+                    options: [
+                        { text: "是成长的代价，能够忍受", effects: { endurance: 3, discipline: 1 } },
+                        { text: "尽量避免，聪明人不会受伤", effects: { cunning: 2, stealth: 1 } },
+                        { text: "是身体的警告，应该重视", effects: { intellect: 1, survival: 1 } },
+                        { text: "有时候痛也是一种力量来源", effects: { darkness: 2, combat: 1 } }
+                    ]
+                },
+                {
+                    text: "你觉得人与人之间最重要的是？",
+                    options: [
+                        { text: "信任", effects: { bonding: 3, honor: 1 } },
+                        { text: "理解", effects: { compassion: 2, social: 1 } },
+                        { text: "互相尊重", effects: { discipline: 2, social: 1 } },
+                        { text: "有共同的目标", effects: { leadership: 1, bonding: 1 } }
+                    ]
+                },
+                {
+                    text: "如果你有很多钱，你会？",
+                    options: [
+                        { text: "帮助需要的人", effects: { compassion: 3, sacrifice: 1 } },
+                        { text: "追求自己的梦想", effects: { freedom: 2, creativity: 1 } },
+                        { text: "投资让钱生更多钱", effects: { cunning: 2, patience: 1 } },
+                        { text: "建立自己的事业或势力", effects: { leadership: 2, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「死亡」的看法是？",
+                    options: [
+                        { text: "自然的归宿，不必恐惧", effects: { spirituality: 2, faith: 1 } },
+                        { text: "应该尽量延长生命", effects: { survival: 2, endurance: 1 } },
+                        { text: "好奇死后的世界是什么样", effects: { darkness: 2, curiosity: 2 } },
+                        { text: "重要的是活着时做了什么", effects: { courage: 2, honor: 1 } }
+                    ]
+                },
+                {
+                    text: "你最享受的时刻是？",
+                    options: [
+                        { text: "攻克难关后的成就感", effects: { discipline: 2, intellect: 1 } },
+                        { text: "和朋友们在一起的时光", effects: { social: 2, bonding: 2 } },
+                        { text: "独自沉浸在兴趣中", effects: { solitude: 2, patience: 1 } },
+                        { text: "帮助别人解决问题", effects: { compassion: 2, teaching: 1 } }
+                    ]
+                },
+                {
+                    text: "你认为什么是真正的强大？",
+                    options: [
+                        { text: "能够战胜任何敌人", effects: { combat: 3, endurance: 1 } },
+                        { text: "能够控制自己的情绪", effects: { discipline: 3, spirituality: 1 } },
+                        { text: "能够影响和改变他人", effects: { leadership: 2, social: 2 } },
+                        { text: "能够保护想保护的一切", effects: { sacrifice: 2, bonding: 1 } }
+                    ]
+                },
+                {
+                    text: "面对未知，你的第一反应是？",
+                    options: [
+                        { text: "兴奋，想要探索", effects: { curiosity: 3, courage: 1 } },
+                        { text: "谨慎，需要先了解", effects: { patience: 2, cunning: 1 } },
+                        { text: "准备好应对任何情况", effects: { combat: 1, discipline: 2 } },
+                        { text: "看看有没有已知的参考", effects: { intellect: 2, patience: 1 } }
+                    ]
+                },
+                {
+                    text: "如果要你用一个词形容自己？",
+                    options: [
+                        { text: "可靠", effects: { discipline: 2, honor: 2 } },
+                        { text: "聪明", effects: { intellect: 2, cunning: 1 } },
+                        { text: "热情", effects: { courage: 2, social: 1 } },
+                        { text: "独特", effects: { creativity: 2, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「失败」的看法是？",
+                    options: [
+                        { text: "成功之母，没什么可怕", effects: { courage: 2, endurance: 1 } },
+                        { text: "应该分析原因避免再犯", effects: { intellect: 2, discipline: 1 } },
+                        { text: "很难接受，会很沮丧", effects: { compassion: 1, social: 1 } },
+                        { text: "尽量避免会失败的事", effects: { cunning: 2, survival: 1 } }
+                    ]
+                },
+                {
+                    text: "你更容易记住别人的？",
+                    options: [
+                        { text: "对你的帮助", effects: { bonding: 2, compassion: 1 } },
+                        { text: "对你的伤害", effects: { darkness: 1, cunning: 1 } },
+                        { text: "有趣的特点", effects: { social: 2, curiosity: 1 } },
+                        { text: "能力和才华", effects: { intellect: 1, discipline: 1 } }
+                    ]
+                },
+                {
+                    text: "你相信有超自然的存在吗？",
+                    options: [
+                        { text: "相信，这个世界充满奥秘", effects: { spirituality: 3, arcane: 2 } },
+                        { text: "不确定，但愿意了解", effects: { curiosity: 2, patience: 1 } },
+                        { text: "不太相信，更相信科学", effects: { intellect: 2, discipline: 1 } },
+                        { text: "相信，而且觉得自己能感应到", effects: { spirituality: 2, arcane: 3 } }
+                    ]
+                },
+                {
+                    text: "压力很大的时候，你会？",
+                    options: [
+                        { text: "运动或做体力活释放", effects: { combat: 1, endurance: 2 } },
+                        { text: "找人倾诉", effects: { social: 2, bonding: 1 } },
+                        { text: "独自消化，不想麻烦别人", effects: { solitude: 2, independence: 1 } },
+                        { text: "做喜欢的事转移注意力", effects: { creativity: 1, patience: 1 } }
+                    ]
+                },
+                {
+                    text: "你觉得自己更像？",
+                    options: [
+                        { text: "狼——独立但也重视群体", effects: { independence: 2, bonding: 1 } },
+                        { text: "鹰——视野开阔，追求自由", effects: { freedom: 2, precision: 1 } },
+                        { text: "熊——平时温和，被激怒时很强", effects: { endurance: 2, combat: 1 } },
+                        { text: "狐狸——聪明，善于应变", effects: { cunning: 3, agility: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「美」的追求是？",
+                    options: [
+                        { text: "欣赏艺术和美的事物", effects: { creativity: 2, spirituality: 1 } },
+                        { text: "追求效率之美，简洁有力", effects: { precision: 2, discipline: 1 } },
+                        { text: "自然之美最动人", effects: { nature: 2, spirituality: 1 } },
+                        { text: "美不如实用重要", effects: { cunning: 1, endurance: 1 } }
+                    ]
+                },
+                {
+                    text: "你最不喜欢什么样的人？",
+                    options: [
+                        { text: "虚伪做作的人", effects: { honor: 2, justice: 1 } },
+                        { text: "欺负弱小的人", effects: { compassion: 2, justice: 1 } },
+                        { text: "愚蠢又固执的人", effects: { intellect: 2 } },
+                        { text: "背信弃义的人", effects: { bonding: 2, honor: 1 } }
+                    ]
+                },
+                {
+                    text: "完成一项困难的任务后，你会？",
+                    options: [
+                        { text: "立刻开始下一个挑战", effects: { courage: 2, endurance: 1 } },
+                        { text: "好好休息庆祝一下", effects: { social: 1, patience: 1 } },
+                        { text: "总结经验，记录下来", effects: { intellect: 2, discipline: 1 } },
+                        { text: "与同伴分享喜悦", effects: { bonding: 2, social: 1 } }
+                    ]
+                },
+                {
+                    text: "你认为最珍贵的记忆是？",
+                    options: [
+                        { text: "和家人朋友在一起的时光", effects: { bonding: 3, compassion: 1 } },
+                        { text: "实现目标的那一刻", effects: { discipline: 2, courage: 1 } },
+                        { text: "旅途中的所见所闻", effects: { freedom: 2, curiosity: 1 } },
+                        { text: "安静独处的美好时光", effects: { solitude: 2, spirituality: 1 } }
+                    ]
+                },
+                {
+                    text: "如果你是故事里的角色，你希望自己是？",
+                    options: [
+                        { text: "主角，肩负重任改变世界", effects: { leadership: 2, courage: 2 } },
+                        { text: "军师，运筹帷幄决胜千里", effects: { intellect: 3, cunning: 1 } },
+                        { text: "隐藏boss，深藏不露", effects: { stealth: 2, darkness: 1 } },
+                        { text: "自由旅人，云游四方", effects: { freedom: 3, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "你觉得什么时候可以说谎？",
+                    options: [
+                        { text: "任何时候都不应该说谎", effects: { honor: 3, faith: 1 } },
+                        { text: "善意的谎言可以", effects: { compassion: 2, social: 1 } },
+                        { text: "为了更大的目的可以", effects: { cunning: 3, independence: 1 } },
+                        { text: "只要不伤害别人就行", effects: { cunning: 2, social: 1 } }
+                    ]
+                },
+                {
+                    text: "关于「复仇与宽恕」，你的选择是？",
+                    options: [
+                        { text: "宽恕是美德", effects: { compassion: 3, faith: 1 } },
+                        { text: "该复仇就复仇", effects: { darkness: 2, combat: 1 } },
+                        { text: "取决于对方的态度", effects: { cunning: 2, justice: 1 } },
+                        { text: "记住但不一定行动", effects: { patience: 2, cunning: 1 } }
+                    ]
+                },
+                {
+                    text: "如果世界末日来临，你会？",
+                    options: [
+                        { text: "寻找拯救世界的方法", effects: { courage: 3, leadership: 1 } },
+                        { text: "保护最重要的人", effects: { bonding: 3, sacrifice: 1 } },
+                        { text: "尽可能生存下去", effects: { survival: 3, cunning: 1 } },
+                        { text: "平静地接受命运", effects: { spirituality: 2, faith: 1 } }
+                    ]
+                },
+                {
+                    text: "你会如何利用一整天的空闲时间？",
+                    options: [
+                        { text: "学习新技能或知识", effects: { intellect: 2, curiosity: 1 } },
+                        { text: "和朋友聚会", effects: { social: 2, bonding: 1 } },
+                        { text: "做运动或户外活动", effects: { combat: 1, nature: 2 } },
+                        { text: "独处，做自己喜欢的事", effects: { solitude: 2, creativity: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「牺牲小我完成大我」的看法？",
+                    options: [
+                        { text: "认同，有时必须如此", effects: { sacrifice: 3, faith: 1 } },
+                        { text: "要看具体情况", effects: { cunning: 2, patience: 1 } },
+                        { text: "不太认同，每个人都重要", effects: { compassion: 2, independence: 1 } },
+                        { text: "应该找到不需要牺牲的方法", effects: { intellect: 2, creativity: 1 } }
+                    ]
+                },
+                {
+                    text: "你梦中最常出现的场景是？",
+                    options: [
+                        { text: "广阔的自然风光", effects: { nature: 2, freedom: 1 } },
+                        { text: "和认识的人在一起", effects: { bonding: 2, social: 1 } },
+                        { text: "奇幻的冒险世界", effects: { creativity: 2, arcane: 1 } },
+                        { text: "不太记得做过什么梦", effects: { discipline: 1, endurance: 1 } }
+                    ]
+                },
+                {
+                    text: "如果可以改变过去的一件事？",
+                    options: [
+                        { text: "不会改变，过去造就了现在的我", effects: { discipline: 2, faith: 1 } },
+                        { text: "修复一段关系", effects: { bonding: 2, compassion: 1 } },
+                        { text: "做一个不同的选择", effects: { cunning: 2, courage: 1 } },
+                        { text: "阻止某个坏事发生", effects: { sacrifice: 2, justice: 1 } }
+                    ]
+                },
+                {
+                    text: "你对自己的评价是？",
+                    options: [
+                        { text: "还有很多需要学习和成长", effects: { patience: 2, curiosity: 1 } },
+                        { text: "对自己的能力有信心", effects: { courage: 2, discipline: 1 } },
+                        { text: "有优点也有缺点，很正常", effects: { independence: 1, social: 1 } },
+                        { text: "与众不同，走自己的路", effects: { freedom: 2, creativity: 1 } }
+                    ]
+                },
+                {
+                    text: "你更倾向于相信？",
+                    options: [
+                        { text: "眼见为实", effects: { precision: 2, cunning: 1 } },
+                        { text: "有些东西超越感官", effects: { spirituality: 3, arcane: 1 } },
+                        { text: "科学和数据", effects: { intellect: 2, discipline: 1 } },
+                        { text: "亲身体验过的", effects: { courage: 1, survival: 1 } }
+                    ]
+                },
+                {
+                    text: "你理想中的生活是？",
+                    options: [
+                        { text: "充满挑战和冒险", effects: { courage: 3, freedom: 1 } },
+                        { text: "安稳幸福，和爱的人在一起", effects: { bonding: 3, compassion: 1 } },
+                        { text: "不断追求和实现目标", effects: { discipline: 2, independence: 1 } },
+                        { text: "自由自在，没有束缚", effects: { freedom: 3, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "面对诱惑，你通常？",
+                    options: [
+                        { text: "能够克制自己", effects: { discipline: 3, endurance: 1 } },
+                        { text: "偶尔会动摇", effects: { curiosity: 1, independence: 1 } },
+                        { text: "会权衡利弊", effects: { cunning: 2, intellect: 1 } },
+                        { text: "人生苦短，享受当下", effects: { freedom: 2, courage: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「老师」这个角色？",
+                    options: [
+                        { text: "尊敬，愿意虚心学习", effects: { discipline: 2, patience: 1 } },
+                        { text: "喜欢，也想成为指导他人的人", effects: { teaching: 3, compassion: 1 } },
+                        { text: "更喜欢自学", effects: { independence: 2, curiosity: 1 } },
+                        { text: "要看老师的水平", effects: { intellect: 1, cunning: 1 } }
+                    ]
+                },
+                {
+                    text: "你如何度过漫长的等待时间？",
+                    options: [
+                        { text: "耐心等待，不会焦躁", effects: { patience: 3, discipline: 1 } },
+                        { text: "找事情做，不浪费时间", effects: { discipline: 2, curiosity: 1 } },
+                        { text: "会有点不耐烦", effects: { courage: 1, combat: 1 } },
+                        { text: "想办法缩短等待", effects: { cunning: 2, agility: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「名声」的态度是？",
+                    options: [
+                        { text: "希望被人记住和认可", effects: { leadership: 2, social: 1 } },
+                        { text: "不太在意别人的看法", effects: { independence: 2, solitude: 1 } },
+                        { text: "好名声很重要", effects: { honor: 2, discipline: 1 } },
+                        { text: "更在意真正了解我的人的看法", effects: { bonding: 2, compassion: 1 } }
+                    ]
+                },
+                {
+                    text: "你怎么看待「竞争」？",
+                    options: [
+                        { text: "喜欢，能激发潜力", effects: { combat: 2, courage: 1 } },
+                        { text: "更喜欢合作", effects: { bonding: 2, social: 1 } },
+                        { text: "取决于竞争的内容", effects: { cunning: 2, agility: 1 } },
+                        { text: "和自己比就好", effects: { discipline: 2, solitude: 1 } }
+                    ]
+                },
+                {
+                    text: "如果发现好友做了错事，你会？",
+                    options: [
+                        { text: "直接指出来", effects: { honor: 2, courage: 1 } },
+                        { text: "委婉地提醒", effects: { compassion: 2, social: 1 } },
+                        { text: "先了解原因", effects: { patience: 2, intellect: 1 } },
+                        { text: "看情况决定是否介入", effects: { cunning: 2, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "你认为人生最大的敌人是？",
+                    options: [
+                        { text: "自己", effects: { discipline: 2, spirituality: 1 } },
+                        { text: "时间", effects: { patience: 1, courage: 1 } },
+                        { text: "无知", effects: { intellect: 2, curiosity: 1 } },
+                        { text: "恐惧", effects: { courage: 3, faith: 1 } }
+                    ]
+                },
+                {
+                    text: "如果你有一天会死，你想在死前？",
+                    options: [
+                        { text: "完成一件伟大的事", effects: { courage: 2, leadership: 1 } },
+                        { text: "和所有爱的人道别", effects: { bonding: 3, compassion: 1 } },
+                        { text: "确保自己的遗志能传承", effects: { discipline: 2, teaching: 1 } },
+                        { text: "平静地迎接，没有遗憾", effects: { spirituality: 2, faith: 1 } }
+                    ]
+                },
+                {
+                    text: "你对「权力」的看法是？",
+                    options: [
+                        { text: "能用来帮助更多的人", effects: { leadership: 2, compassion: 1 } },
+                        { text: "容易腐蚀人心，需要谨慎", effects: { intellect: 1, justice: 2 } },
+                        { text: "有实力才有权力", effects: { combat: 2, cunning: 1 } },
+                        { text: "不太感兴趣", effects: { freedom: 2, independence: 1 } }
+                    ]
+                },
+                {
+                    text: "你觉得改变一个人最有效的方式是？",
+                    options: [
+                        { text: "以身作则，用行动影响", effects: { leadership: 2, discipline: 1 } },
+                        { text: "耐心沟通，用道理说服", effects: { intellect: 2, teaching: 1 } },
+                        { text: "给予关爱，用真心感化", effects: { compassion: 3, bonding: 1 } },
+                        { text: "让他自己经历，自己领悟", effects: { patience: 2, cunning: 1 } }
+                    ]
+                },
+                {
+                    text: "当你感到迷茫时，你会？",
+                    options: [
+                        { text: "回归初心，想想最初的目标", effects: { discipline: 2, faith: 1 } },
+                        { text: "寻求他人的建议", effects: { social: 2, bonding: 1 } },
+                        { text: "停下来，给自己时间思考", effects: { patience: 2, spirituality: 1 } },
+                        { text: "尝试新的方向", effects: { courage: 2, curiosity: 1 } }
+                    ]
+                },
+                {
+                    text: "最后一个问题——当你闭上眼睛，你看到的未来的自己是？",
+                    options: [
+                        { text: "站在风暴中心，守护身后的一切", effects: { sacrifice: 2, combat: 2, courage: 2 } },
+                        { text: "在静谧的书房中，被知识环绕", effects: { intellect: 2, arcane: 2, patience: 1 } },
+                        { text: "在人群中央，被欢笑和歌声包围", effects: { social: 2, creativity: 2, bonding: 1 } },
+                        { text: "在遥远的地平线上，自由地前行", effects: { freedom: 3, nature: 2, independence: 1 } }
+                    ]
+                }
+            ];
+
+            var currentQuestionIndex = 0;
+            var attributes = {};
+            var totalQuestions = 15;
+            var answeredQuestions = [];
+
+            function initAttributes() {
+                attributes = {
+                    courage: 0, intellect: 0, compassion: 0, combat: 0, stealth: 0,
+                    agility: 0, discipline: 0, creativity: 0, cunning: 0, faith: 0,
+                    darkness: 0, nature: 0, arcane: 0, social: 0, bonding: 0,
+                    leadership: 0, solitude: 0, endurance: 0, patience: 0, freedom: 0,
+                    independence: 0, spirituality: 0, precision: 0, survival: 0, healing: 0,
+                    justice: 0, honor: 0, sacrifice: 0, curiosity: 0, teaching: 0
+                };
+            }
+
+            function shuffleArray(array) {
+                for (var i = array.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var temp = array[i];
+                    array[i] = array[j];
+                    array[j] = temp;
+                }
+            }
+
+            function initInkWell() {
+                var inkWell = document.getElementById('inkWell');
+                inkWell.innerHTML = '';
+                for (var i = 0; i < totalQuestions; i++) {
+                    var drop = document.createElement('div');
+                    drop.className = 'ink-drop';
+                    inkWell.appendChild(drop);
+                }
+            }
+
+            function showQuestion() {
+                var q = questions[currentQuestionIndex];
+                document.getElementById('questionCount').textContent = 
+                    '\u7B2C ' + (answeredQuestions.length + 1) + ' \u95EE / \u5171 ' + totalQuestions + ' \u95EE';
+                document.getElementById('questionText').textContent = q.text;
+                
+                var optionsList = document.getElementById('optionsList');
+                optionsList.innerHTML = '';
+                
+                var shuffledOptions = q.options.slice();
+                shuffleArray(shuffledOptions);
+                
+                shuffledOptions.forEach(function(opt) {
+                    var btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt.text;
+                    btn.addEventListener('click', function() {
+                        selectOption(opt.effects);
+                    });
+                    optionsList.appendChild(btn);
+                });
+            }
+
+            function selectOption(effects) {
+                for (var attr in effects) {
+                    if (attributes.hasOwnProperty(attr)) {
+                        attributes[attr] += effects[attr];
+                    }
+                }
+                
+                answeredQuestions.push(currentQuestionIndex);
+                
+                var drops = document.querySelectorAll('.ink-drop');
+                if (drops[answeredQuestions.length - 1]) {
+                    drops[answeredQuestions.length - 1].classList.add('filled');
+                }
+                
+                if (answeredQuestions.length >= totalQuestions) {
+                    setTimeout(showResult, 300);
+                } else {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex >= questions.length) {
+                        currentQuestionIndex = 0;
+                    }
+                    
+                    while (answeredQuestions.indexOf(currentQuestionIndex) !== -1) {
+                        currentQuestionIndex = (currentQuestionIndex + 1) % questions.length;
+                    }
+                    
+                    var questionSection = document.getElementById('questionSection');
+                    questionSection.classList.remove('fade-in');
+                    void questionSection.offsetWidth;
+                    questionSection.classList.add('fade-in');
+                    
+                    showQuestion();
+                }
+            }
+
+            function calculateCareer() {
+                var bestMatch = null;
+                var bestScore = -Infinity;
+                
+                for (var key in careers) {
+                    var career = careers[key];
+                    var score = 0;
+                    for (var attr in career.weights) {
+                        score += (attributes[attr] || 0) * career.weights[attr];
+                    }
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMatch = key;
+                    }
+                }
+                
+                return bestMatch;
+            }
+
+            function showResult() {
+                var careerKey = calculateCareer();
+                var career = careers[careerKey];
+                
+                document.getElementById('questionSection').style.display = 'none';
+                document.getElementById('resultSection').style.display = 'block';
+                document.getElementById('resultSection').classList.add('fade-in');
+                
+                document.getElementById('resultIcon').textContent = career.icon;
+                document.getElementById('resultTitle').textContent = career.name;
+                document.getElementById('resultSubtitle').textContent = career.subtitle;
+                document.getElementById('resultDescription').textContent = career.description;
+                
+                var statsGrid = document.getElementById('statsGrid');
+                statsGrid.innerHTML = '';
+                
+                var statNames = {
+                    str: '\u529B\u91CF',
+                    mag: '\u9B54\u529B',
+                    agi: '\u654F\u6377',
+                    wis: '\u667A\u6167',
+                    cha: '\u9B45\u529B'
+                };
+                
+                var statIcons = {
+                    str: '\uD83D\uDCAA',
+                    mag: '\u2728',
+                    agi: '\uD83D\uDCA8',
+                    wis: '\uD83D\uDCD6',
+                    cha: '\uD83D\uDCAB'
+                };
+                
+                for (var key in career.stats) {
+                    var value = career.stats[key];
+                    var statDiv = document.createElement('div');
+                    statDiv.className = 'stat-item';
+                    statDiv.innerHTML = 
+                        '<div class="stat-icon">' + statIcons[key] + '</div>' +
+                        '<div class="stat-name">' + statNames[key] + '</div>' +
+                        '<div class="stat-bar-bg"><div class="stat-bar-fill"></div></div>';
+                    statsGrid.appendChild(statDiv);
+                    
+                    (function(statDiv, value) {
+                        setTimeout(function() {
+                            statDiv.querySelector('.stat-bar-fill').style.width = value + '%';
+                        }, 500);
+                    })(statDiv, value);
+                }
+            }
+
+            function startQuiz() {
+                initAttributes();
+                currentQuestionIndex = 0;
+                answeredQuestions = [];
+                
+                shuffleArray(questions);
+                
+                document.getElementById('titleSection').classList.add('hidden');
+                document.getElementById('startSection').classList.add('hidden');
+                document.getElementById('ornament1').classList.add('hidden');
+                document.getElementById('questionSection').style.display = 'block';
+                document.getElementById('questionSection').classList.add('fade-in');
+                
+                initInkWell();
+                showQuestion();
+            }
+
+            function restartQuiz() {
+                document.getElementById('resultSection').style.display = 'none';
+                document.getElementById('titleSection').classList.remove('hidden');
+                document.getElementById('startSection').classList.remove('hidden');
+                document.getElementById('ornament1').classList.remove('hidden');
+            }
+
+            document.getElementById('startBtn').addEventListener('click', startQuiz);
+            document.getElementById('restartBtn').addEventListener('click', restartQuiz);
+        })();
+    </script>
+</body>
+</html>
